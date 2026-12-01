@@ -1,5 +1,4 @@
-# Advent of Code 2025
+# Advent of Code
 
-```bash
-uv run python dayNN/main.py
-```
+- [2025](./2025)
+- [2026](./2026)
