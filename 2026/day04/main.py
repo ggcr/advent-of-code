@@ -1,7 +1,8 @@
+from functools import lru_cache
 import tqdm
 import math
 import os
-
+from heapq import *
 
 def parse(filename: str) -> list[str]:
     lines = []
@@ -22,21 +23,24 @@ def solve_part1(barcodes: list[str]) -> int:
 
     """
 
-    def shortest_substring(barcode: str, k: int) -> str:
-        N = len(barcode)
+    def shortest_substring(b: str, k: int) -> str:
+        N = len(b)
         # sliding window approach
         L = 0
         for R in range(1, N):
-            pattern = barcode[L:R]
-            repeat = math.ceil(len(barcode) / (R-L))
-            if barcode in pattern*repeat:
+            if R-L > k: return b # pruning
+            if b[L] != b[R]: continue
+            pattern = b[L:R]
+            repeat = math.ceil(len(b) / (R-L))
+            if b in pattern*repeat:
                 return pattern
-        return barcode
+        return b
 
+    @lru_cache()
     def replace(i: int, barcode: str, candidates: set = {'r','o','y','g','b','v'}):
         if i >= len(barcode):
             return [barcode]
-        res = []
+        res = list()
         if barcode[i] != '?':
             res += replace(i+1, barcode)
         else:
@@ -64,12 +68,28 @@ def solve_part1(barcodes: list[str]) -> int:
     return res
 
 def solve_part2(barcodes: list[str]) -> int:
-    s = ""
-    for b in barcodes:
-        s+=b
-    return solve_part1([s])
+    barcode = ""
+    for s in barcodes:
+        barcode += s
+
+    def barcodeIsIncluded(b, candidate):
+        return all(x == y for x, y in zip(b, candidate) if x != '?' and y != '?')
+
+    def shortest_substring(b: str) -> str | None:
+        N = len(b)
+        # sliding window approach
+        L = 0
+        for R in range(1, N):
+            pattern = b[L:R]
+            repeat = math.ceil(len(b) / (R-L))
+            if barcodeIsIncluded(b, pattern*repeat):
+                return pattern
+        return None
+
+    return len(shortest_substring(barcode))
 
 if __name__ == "__main__":
     assert solve_part1(parse("example.txt")) == 16
     print(solve_part1(parse("input.txt")))
-    # assert solve_part2(parse("example.txt")) == 16
+    assert solve_part2("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r") == 16
+    print(solve_part2(parse("input.txt")))
