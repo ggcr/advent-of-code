@@ -64,9 +64,8 @@ def solve_part2(buttons: list[str]) -> int:
 
     Returns:
     """
-    sys.setrecursionlimit(100_000)
+    sys.setrecursionlimit(10000) # :(
 
-    # only allow incremental screen updates
     results = set()
 
     def f(screen: int = 0):
@@ -75,7 +74,11 @@ def solve_part2(buttons: list[str]) -> int:
         results.add(screen)
         for btn in buttons:
             new_s = update_screen(btn, screen)
-            if new_s > screen or (new_s < screen and new_s not in results):
+            # allow incremental updates
+            if new_s > screen:
+                f(new_s)
+            # allow decremental updates, if new screen not computed yet
+            if (new_s < screen and new_s not in results):
                 f(new_s)
 
     f(0)
