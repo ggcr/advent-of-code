@@ -24,10 +24,10 @@ def solve_part1(instructions: list[str]) -> (int, int):
             x, y = ins.split(" is at ")[-1].split(",")
             coords[letter.strip()] = (int(x), int(y))
         elif "is" in ins and "from" in ins:
-            letterA = ins.split(" is ")[0]
-            letterB = ins.split(" from ")[-1]
+            letterA = ins.split(" is ")[0].strip()
+            letterB = ins.split(" from ")[-1].strip()
             relx, rely = ins.split("is ")[-1].split(" from ")[0].split(",")
-            coords[letterA.strip()] = (letterB.strip(), int(relx), int(rely))
+            coords[letterA] = (letterB, int(relx), int(rely))
         elif "is between" in ins:
             letterA = ins.split(" is between ")[0].strip()
             letterB = ins.split(" is between ")[1].split(" and ")[0].strip()
