@@ -37,16 +37,20 @@ def solve_part1(instructions: list[str]) -> (int, int):
     def resolveRelatives(letter):
         nonlocal coords
         if letter not in coords.keys():
-            return (0, 0)
+            return (None, None)
         if type(coords[letter]) is tuple and len(coords[letter]) == 2:
             return coords[letter]
         elif len(coords[letter]) == 2:
             x0, y0 = resolveRelatives(coords[letter][0])
             x1, y1 = resolveRelatives(coords[letter][1])
+            if x0 is None or x1 is None or y0 is None or y1 is None:
+                return (None, None)
             coords[letter] = (min(x1, x0) + abs(x1-x0)//2, min(y1, y0) + abs(y1-y0)//2)
             return coords[letter]
         else:
             x, y = resolveRelatives(coords[letter][0])
+            if x is None or y is None:
+                return (None, None)
             coords[letter] = (coords[letter][1] + x, coords[letter][2] + y)
             return coords[letter]
             
